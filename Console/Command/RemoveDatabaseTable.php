@@ -14,6 +14,7 @@ use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Question\ConfirmationQuestion;
+use Throwable;
 
 class RemoveDatabaseTable extends Command
 {
@@ -73,13 +74,37 @@ class RemoveDatabaseTable extends Command
             }
         }
 
-        $context = ['table' => $tableName, 'user' => get_current_user(), 'force' => $force];
+        $context = ['table' => $tableName, 'user' => $this->getCurrentUser(), 'force' => $force];
         $this->logger->notice('Dropping database table via db:table:remove', $context);
-        $connection->dropTable($tableName);
+
+        try {
+            $connection->dropTable($tableName);
+        } catch (Throwable $exception) {
+            $this->logger->error(
+                'Failed to drop database table via db:table:remove',
+                $context + ['exception' => $exception->getMessage()]
+            );
+            $output->writeln('<error>Failed to drop table "' . $escapedTableName . '": '
+                . OutputFormatter::escape($exception->getMessage()) . '</error>');
+            return Command::FAILURE;
+        }
+
         $this->logger->notice('Dropped database table via db:table:remove', $context);
 
         $output->writeln('<info>Dropped table "' . $escapedTableName . '"</info>');
         return Command::SUCCESS;
+    }
+
+    private function getCurrentUser(): string
+    {
+        if (function_exists('posix_geteuid') && function_exists('posix_getpwuid')) {
+            $userInfo = posix_getpwuid(posix_geteuid());
+            if (is_array($userInfo) && !empty($userInfo['name'])) {
+                return (string)$userInfo['name'];
+            }
+        }
+
+        return get_current_user();
     }
 
     private function isDeclaredTable(string $tableName): bool
