@@ -9,12 +9,12 @@ use Magento\Framework\DB\Ddl\Table;
 use Magento\Framework\Setup\Declaration\Schema\Declaration\ReaderComposite;
 use Magento\TestFramework\Helper\Bootstrap;
 use PHPUnit\Framework\TestCase;
-use Psr\Log\AbstractLogger;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Console\Application;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
 use Yireo\CleanDatabaseTables\Console\Command\RemoveDatabaseTable;
+use Yireo\CleanDatabaseTables\Test\Integration\Stub\InMemoryLogger;
 
 class RemoveDatabaseTableTest extends TestCase
 {
@@ -231,19 +231,9 @@ class RemoveDatabaseTableTest extends TestCase
         return new CommandTester($command);
     }
 
-    private function createLogger(): AbstractLogger
+    private function createLogger(): InMemoryLogger
     {
-        return new class extends AbstractLogger {
-            /**
-             * @var array<int, array{level: mixed, message: string, context: array<mixed>}>
-             */
-            public array $records = [];
-
-            public function log($level, $message, array $context = []): void
-            {
-                $this->records[] = ['level' => $level, 'message' => (string)$message, 'context' => $context];
-            }
-        };
+        return new InMemoryLogger();
     }
 
     private function cleanup(): void
