@@ -104,7 +104,7 @@ class RemoveDatabaseTable extends Command
     private function getCurrentUser(): string
     {
         if (function_exists('posix_geteuid') && function_exists('posix_getpwuid')) {
-            $userInfo = posix_getpwuid(posix_geteuid());
+            $userInfo = posix_getpwuid(posix_geteuid()); // phpcs:ignore Magento2.Functions.DiscouragedFunction
             if (is_array($userInfo) && !empty($userInfo['name'])) {
                 return (string)$userInfo['name'];
             }
