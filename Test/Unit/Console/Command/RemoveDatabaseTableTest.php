@@ -26,7 +26,8 @@ class RemoveDatabaseTableTest extends TestCase
     protected function setUp(): void
     {
         $this->connection = $this->createMock(AdapterInterface::class);
-        $this->connection->method('getTables')->willReturn(['foo', 'pre_foo', '<b>foo</b>']);
+        $this->connection->method('getTables')->willReturn(['foo', 'pre_foo', '<b>foo</b>', 'foo_view']);
+        $this->connection->method('fetchCol')->willReturn(['foo_view']);
 
         $this->resourceConnection = $this->createMock(ResourceConnection::class);
         $this->resourceConnection->method('getConnection')->willReturn($this->connection);
@@ -85,6 +86,18 @@ class RemoveDatabaseTableTest extends TestCase
         $commandTester->execute(['table' => '<error>bar</error>', '--force' => true], ['decorated' => true]);
 
         $this->assertStringContainsString('<error>bar</error>', $commandTester->getDisplay());
+    }
+
+    public function testRefusesViewEvenWithForce(): void
+    {
+        $this->connection->expects($this->never())->method('dropTable');
+        $this->logger->expects($this->never())->method($this->anything());
+
+        $commandTester = $this->createCommandTester();
+        $commandTester->execute(['table' => 'foo_view', '--force' => true]);
+
+        $this->assertSame(Command::FAILURE, $commandTester->getStatusCode());
+        $this->assertStringContainsString('is a view', $commandTester->getDisplay());
     }
 
     public function testRefusesPrefixedDeclaredTableWithoutForce(): void
