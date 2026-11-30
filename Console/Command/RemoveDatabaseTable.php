@@ -53,6 +53,12 @@ class RemoveDatabaseTable extends Command
             return Command::FAILURE;
         }
 
+        $views = $connection->fetchCol("SHOW FULL TABLES WHERE Table_type = 'VIEW'");
+        if (in_array($tableName, $views, true)) {
+            $output->writeln('<error>Table "' . $escapedTableName . '" is a view and can not be removed</error>');
+            return Command::FAILURE;
+        }
+
         if (!$force && $this->isDeclaredTable($tableName)) {
             $output->writeln('<error>Table "' . $escapedTableName . '" is declared by an enabled module. '
                 . 'Use --force to remove it anyway</error>');
