@@ -3,7 +3,9 @@ declare(strict_types=1);
 
 namespace Yireo\CleanDatabaseTables\Test\Integration\Console\Command;
 
+use Magento\Framework\App\DeploymentConfig;
 use Magento\Framework\App\ResourceConnection;
+use Magento\Framework\App\ResourceConnection\ConnectionFactory;
 use Magento\Framework\DB\Adapter\AdapterInterface;
 use Magento\Framework\DB\Ddl\Table;
 use Magento\Framework\Setup\Declaration\Schema\Declaration\ReaderComposite;
@@ -169,7 +171,7 @@ class RemoveDatabaseTableTest extends TestCase
     public function testRefusesView(): void
     {
         $connection = $this->getConnection();
-        $connection->query(sprintf(
+        $this->executeDdl(sprintf(
             'CREATE VIEW %s AS SELECT * FROM %s',
             $connection->quoteIdentifier($this->viewName),
             $connection->quoteIdentifier($this->tableName)
@@ -241,9 +243,18 @@ class RemoveDatabaseTableTest extends TestCase
     private function cleanup(): void
     {
         $connection = $this->getConnection();
-        $connection->query('DROP VIEW IF EXISTS ' . $connection->quoteIdentifier($this->viewName));
+        $this->executeDdl('DROP VIEW IF EXISTS ' . $connection->quoteIdentifier($this->viewName));
         $connection->dropTable($this->childTableName);
         $connection->dropTable($this->tableName);
+    }
+
+    private function executeDdl(string $sql): void
+    {
+        $objectManager = Bootstrap::getObjectManager();
+        $config = (array)$objectManager->get(DeploymentConfig::class)->get('db/connection/default');
+        $ddlConnection = $objectManager->get(ConnectionFactory::class)->create($config);
+        $ddlConnection->query($sql);
+        $ddlConnection->closeConnection();
     }
 
     private function getConnection(): AdapterInterface
