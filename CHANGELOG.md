@@ -6,6 +6,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.1] - 01 December 2026
+### Fixed
+- `db:table:remove` refuses to drop views, which were previously reported as dropped while still existing
+- `db:table:remove` returns a failure exit code and logs the error when dropping a table fails (for instance due to a foreign key constraint), instead of throwing an uncaught exception
+- The removal audit log now records the effective process user instead of the owner of the script
+
 ## [1.0.0] - 27 November 2026
 ### Added
 - CLI command `bin/magento db:table:list` to list all tables of the current database
