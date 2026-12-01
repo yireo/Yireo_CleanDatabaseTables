@@ -6,12 +6,14 @@ namespace Yireo\CleanDatabaseTables\Test\Integration\Console\Command;
 use Magento\Framework\App\ResourceConnection;
 use Magento\Framework\DB\Adapter\AdapterInterface;
 use Magento\Framework\DB\Ddl\Table;
+use Magento\TestFramework\Fixture\DbIsolation;
 use Magento\TestFramework\Helper\Bootstrap;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
 use Yireo\CleanDatabaseTables\Console\Command\ListDatabaseTables;
 
+#[DbIsolation(false)]
 class ListDatabaseTablesTest extends TestCase
 {
     private const TEMPORARY_TABLE = 'yireo_cleandatabasetables_list_test';

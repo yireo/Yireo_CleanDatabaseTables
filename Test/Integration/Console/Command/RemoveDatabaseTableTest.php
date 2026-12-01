@@ -7,6 +7,7 @@ use Magento\Framework\App\ResourceConnection;
 use Magento\Framework\DB\Adapter\AdapterInterface;
 use Magento\Framework\DB\Ddl\Table;
 use Magento\Framework\Setup\Declaration\Schema\Declaration\ReaderComposite;
+use Magento\TestFramework\Fixture\DbIsolation;
 use Magento\TestFramework\Helper\Bootstrap;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -16,6 +17,7 @@ use Symfony\Component\Console\Tester\CommandTester;
 use Yireo\CleanDatabaseTables\Console\Command\RemoveDatabaseTable;
 use Yireo\CleanDatabaseTables\Test\Integration\Stub\InMemoryLogger;
 
+#[DbIsolation(false)]
 class RemoveDatabaseTableTest extends TestCase
 {
     private const TEMPORARY_TABLE = 'yireo_cleandatabasetables_test';
